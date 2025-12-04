@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.4 Periodesystemet - Interaktiv modul</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg: #0a0a0f;
+            --card: #12121a;
+            --accent: #ef4444;
+            --alkali: #ef4444;
+            --alkaline: #f97316;
+            --transition: #eab308;
+            --post-transition: #84cc16;
+            --metalloid: #22c55e;
+            --nonmetal: #14b8a6;
+            --halogen: #06b6d4;
+            --noble: #8b5cf6;
+            --lanthanide: #ec4899;
+            --actinide: #f43f5e;
+            --text: #f0f0f0;
+            --text-dim: #888;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-back {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .nav-back:hover { color: var(--accent); }
+
+        .nav-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+        }
+
+        main {
+            padding-top: 80px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .section-header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .section-desc {
+            color: var(--text-dim);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: var(--card);
+            border-radius: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .legend-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .legend-item.active {
+            outline: 2px solid white;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        /* Periodic Table */
+        .periodic-table-container {
+            overflow-x: auto;
+            padding: 20px 0;
+        }
+
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, minmax(45px, 1fr));
+            gap: 3px;
+            min-width: 900px;
+        }
+
+        .element {
+            aspect-ratio: 1;
+            background: var(--card);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+            padding: 2px;
+        }
+
+        .element:hover {
+            transform: scale(1.15);
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .element.selected {
+            border-color: white;
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .element.dimmed {
+            opacity: 0.2;
+        }
+
+        .element .number {
+            font-size: 0.55rem;
+            color: rgba(255,255,255,0.7);
+            position: absolute;
+            top: 2px;
+            left: 4px;
+        }
+
+        .element .symbol {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .element .name {
+            font-size: 0.45rem;
+            color: rgba(255,255,255,0.7);
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            width: 100%;
+            padding: 0 2px;
+        }
+
+        .empty { background: transparent; pointer-events: none; }
+
+        /* Element categories */
+        .element.alkali { background: var(--alkali); }
+        .element.alkaline { background: var(--alkaline); }
+        .element.transition { background: var(--transition); color: #000; }
+        .element.post-transition { background: var(--post-transition); color: #000; }
+        .element.metalloid { background: var(--metalloid); color: #000; }
+        .element.nonmetal { background: var(--nonmetal); color: #000; }
+        .element.halogen { background: var(--halogen); color: #000; }
+        .element.noble { background: var(--noble); }
+        .element.lanthanide { background: var(--lanthanide); }
+        .element.actinide { background: var(--actinide); }
+
+        /* Element detail panel */
+        .element-detail {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: none;
+        }
+
+        .element-detail.show { display: block; }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .detail-grid { grid-template-columns: 1fr; }
+        }
+
+        .detail-symbol {
+            background: var(--el-color, var(--accent));
+            border-radius: 15px;
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-symbol .big-number {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .detail-symbol .big-symbol {
+            font-size: 4rem;
+            font-weight: 800;
+        }
+
+        .detail-symbol .big-name {
+            font-size: 1rem;
+        }
+
+        .detail-info h2 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-info .category {
+            color: var(--text-dim);
+            margin-bottom: 20px;
+        }
+
+        .detail-props {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .prop-item {
+            background: rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .prop-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 5px;
+        }
+
+        .prop-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Electron configuration visual */
+        .electron-config {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+        }
+
+        .electron-config h4 {
+            margin-bottom: 15px;
+        }
+
+        .shells-visual {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .shell-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .shell-ring {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .shell-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* Trends section */
+        .trends-section {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .trends-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .trend-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .trend-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            color: var(--text);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .trend-btn:hover { border-color: var(--accent); }
+        .trend-btn.active { background: rgba(239, 68, 68, 0.2); border-color: var(--accent); }
+
+        .trend-explanation {
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            line-height: 1.7;
+        }
+
+        .trend-arrow {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        /* Quiz & Flashcards */
+        .quiz-section, .flashcard-section {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .quiz-card {
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .quiz-question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .quiz-options { display: grid; gap: 10px; }
+
+        .quiz-option {
+            padding: 12px 18px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text);
+            text-align: left;
+            transition: all 0.3s;
+        }
+
+        .quiz-option:hover:not(.disabled) { border-color: var(--accent); }
+        .quiz-option.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--success); }
+        .quiz-option.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--accent); }
+
+        .quiz-feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .quiz-feedback.show { display: block; }
+
+        .quiz-next {
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            display: none;
+        }
+
+        .quiz-next.show { display: inline-block; }
+
+        /* Flashcard */
+        .fc-container {
+            max-width: 450px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+
+        .fc {
+            height: 220px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            cursor: pointer;
+        }
+
+        .fc.flipped { transform: rotateY(180deg); }
+
+        .fc-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .fc-front { background: linear-gradient(135deg, var(--card), rgba(239, 68, 68, 0.1)); border: 2px solid var(--accent); }
+        .fc-back { background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), var(--card)); border: 2px solid var(--success); transform: rotateY(180deg); }
+
+        .fc-q { font-size: 1.2rem; font-weight: 600; }
+        .fc-hint { color: var(--text-dim); font-size: 0.8rem; margin-top: 10px; }
+        .fc-a { font-size: 1rem; line-height: 1.5; }
+
+        .fc-nav { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
+        .fc-btn { padding: 8px 20px; background: rgba(255,255,255,0.1); border: none; border-radius: 15px; color: var(--text); cursor: pointer; font-family: inherit; }
+        .fc-btn:hover { background: rgba(255,255,255,0.2); }
+        .fc-counter { text-align: center; color: var(--text-dim); margin-top: 10px; font-family: 'Space Mono', monospace; font-size: 0.85rem; }
+
+        .complete-section {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .complete-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .complete-btn:hover { transform: scale(1.05); }
+    
+        /* Skriveoppgaver */
+        .writing-section { background: var(--card); border-radius: 20px; padding: 30px; margin: 30px 0; }
+        .writing-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; justify-content: center; }
+        .writing-tab { padding: 10px 18px; background: rgba(255,255,255,0.05); border: 2px solid transparent; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 0.9rem; color: var(--text); }
+        .writing-tab:hover { border-color: var(--accent); }
+        .writing-tab.active { background: rgba(0,212,170,0.15); border-color: var(--accent); color: var(--accent); }
+        .writing-task { display: none; max-width: 750px; margin: 0 auto; }
+        .writing-task.active { display: block; }
+        .task-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--accent); }
+        .task-desc { color: var(--text-dim); margin-bottom: 15px; line-height: 1.6; }
+        .task-hints { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 12px; margin-bottom: 15px; }
+        .task-hints summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+        .task-hints ul { margin-top: 8px; padding-left: 18px; color: var(--text-dim); font-size: 0.9rem; }
+        .writing-area { width: 100%; min-height: 180px; background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; font-family: inherit; font-size: 1rem; color: var(--text); resize: vertical; }
+        .writing-area:focus { outline: none; border-color: var(--accent); }
+        .writing-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 8px; }
+        .word-count { color: var(--text-dim); font-size: 0.85rem; }
+        .save-btn { padding: 10px 20px; background: linear-gradient(135deg, var(--accent), #10b981); border: none; border-radius: 8px; color: #000; font-weight: 600; cursor: pointer; }
+        .saved-ind { color: #10b981; font-size: 0.85rem; opacity: 0; transition: opacity 0.3s; }
+        .saved-ind.show { opacity: 1; }
+
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Tilbake
+        </a>
+        <span class="nav-title">MODUL 3.4 • PERIODESYSTEMET</span>
+    </nav>
+
+    <main>
+        <div class="section-header">
+            <h1 class="section-title">Periodesystemet</h1>
+            <p class="section-desc">Klikk på et grunnstoff for å lære mer. Filtrer etter kategori!</p>
+        </div>
+
+        <div class="legend" id="legend"></div>
+
+        <div class="periodic-table-container">
+            <div class="periodic-table" id="periodicTable"></div>
+        </div>
+
+        <div class="element-detail" id="elementDetail">
+            <div class="detail-grid">
+                <div class="detail-symbol" id="detailSymbol">
+                    <span class="big-number" id="bigNumber">1</span>
+                    <span class="big-symbol" id="bigSymbol">H</span>
+                    <span class="big-name" id="bigName">Hydrogen</span>
+                </div>
+                <div class="detail-info">
+                    <h2 id="detailName">Hydrogen</h2>
+                    <p class="category" id="detailCategory">Ikke-metall</p>
+                    <div class="detail-props" id="detailProps"></div>
+                    <div class="electron-config">
+                        <h4>Elektronkonfigurasjon</h4>
+                        <div class="shells-visual" id="shellsVisual"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trends -->
+        <div class="trends-section">
+            <h3 class="trends-title">📈 Trender i periodesystemet</h3>
+            <div class="trend-selector">
+                <button class="trend-btn active" onclick="showTrend('radius')">Atomradius</button>
+                <button class="trend-btn" onclick="showTrend('ionization')">Ioniseringsenergi</button>
+                <button class="trend-btn" onclick="showTrend('electronegativity')">Elektronegativitet</button>
+                <button class="trend-btn" onclick="showTrend('metallic')">Metallkarakter</button>
+            </div>
+            <div class="trend-explanation" id="trendExplanation">
+                <strong>Atomradius</strong> - størrelsen på atomet<br><br>
+                Atomradius øker nedover i en gruppe fordi det blir flere elektronskall. Atomradius minker bortover i en periode fordi kjernens tiltrekning øker.
+                <div class="trend-arrow">
+                    <span>← Minker bortover →</span>
+                    <span>↓ Øker nedover ↓</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flashcards -->
+        <div class="flashcard-section">
+            <h3 style="text-align: center; margin-bottom: 20px;">📝 Flashcards</h3>
+            <div class="fc-container">
+                <div class="fc" id="fc" onclick="flipFC()">
+                    <div class="fc-face fc-front">
+                        <div class="fc-q" id="fcQ">Hva er atomnummeret?</div>
+                        <div class="fc-hint">Klikk for svar</div>
+                    </div>
+                    <div class="fc-face fc-back">
+                        <div class="fc-a" id="fcA">Antall protoner i kjernen. Bestemmer hvilket grunnstoff det er.</div>
+                    </div>
+                </div>
+                <div class="fc-nav">
+                    <button class="fc-btn" onclick="prevFC()">←</button>
+                    <button class="fc-btn" onclick="nextFC()">→</button>
+                </div>
+                <div class="fc-counter" id="fcCounter">1 / 8</div>
+            </div>
+        </div>
+
+        
+        <div class="writing-section">
+            <h3 style="text-align: center; margin-bottom: 20px;">✍️ Skriveoppgaver</h3>
+            <div class="writing-tabs">
+                <button class="writing-tab active" onclick="showTask(0)">Periodesystemets oppbygning</button>
+                <button class="writing-tab" onclick="showTask(1)">Alkalimetaller</button>
+                <button class="writing-tab" onclick="showTask(2)">Halogener</button>
+                <button class="writing-tab" onclick="showTask(3)">Overgangsmetaller</button>
+            </div>
+
+            <div class="writing-task active" id="task0">
+                <div class="task-title">✍️ Periodesystemets oppbygning</div>
+                <div class="task-desc">Forklar hvordan periodesystemet er organisert. Hva forteller perioder og grupper oss om grunnstoffene?</div>
+                <details class="task-hints">
+                    <summary>💡 Tips</summary>
+                    <ul>
+                        <li>Perioder = antall skall</li>
+                        <li>Grupper = valenselektroner</li>
+                        <li>Atomnummer øker</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write0" placeholder="Skriv her..." oninput="updateCount(0)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count0">0 ord</span>
+                    <span class="saved-ind" id="saved0">✅ Lagret</span>
+                    <button class="save-btn" onclick="saveTask(0)">💾 Lagre</button>
+                </div>
+            </div>
+            <div class="writing-task" id="task1">
+                <div class="task-title">✍️ Alkalimetaller</div>
+                <div class="task-desc">Beskriv egenskapene til alkalimetallene (gruppe 1). Hvorfor er de så reaktive, og hvorfor øker reaktiviteten nedover i gruppen?</div>
+                <details class="task-hints">
+                    <summary>💡 Tips</summary>
+                    <ul>
+                        <li>Li, Na, K, Rb, Cs</li>
+                        <li>1 valenselektron</li>
+                        <li>Større atomer = løsere elektron</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write1" placeholder="Skriv her..." oninput="updateCount(1)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count1">0 ord</span>
+                    <span class="saved-ind" id="saved1">✅ Lagret</span>
+                    <button class="save-btn" onclick="saveTask(1)">💾 Lagre</button>
+                </div>
+            </div>
+            <div class="writing-task" id="task2">
+                <div class="task-title">✍️ Halogener</div>
+                <div class="task-desc">Sammenlign halogenene (gruppe 17) med alkalimetallene. Hvordan reagerer de med hverandre og hvorfor?</div>
+                <details class="task-hints">
+                    <summary>💡 Tips</summary>
+                    <ul>
+                        <li>F, Cl, Br, I</li>
+                        <li>7 valenselektroner</li>
+                        <li>Vil ta opp 1 elektron</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write2" placeholder="Skriv her..." oninput="updateCount(2)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count2">0 ord</span>
+                    <span class="saved-ind" id="saved2">✅ Lagret</span>
+                    <button class="save-btn" onclick="saveTask(2)">💾 Lagre</button>
+                </div>
+            </div>
+            <div class="writing-task" id="task3">
+                <div class="task-title">✍️ Overgangsmetaller</div>
+                <div class="task-desc">Velg et overgangsmetall og beskriv egenskapene og bruksområdene. Hvorfor er overgangsmetaller ofte farget?</div>
+                <details class="task-hints">
+                    <summary>💡 Tips</summary>
+                    <ul>
+                        <li>Fe, Cu, Au, Ag...</li>
+                        <li>d-orbitaler</li>
+                        <li>Legeringer, katalysatorer</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write3" placeholder="Skriv her..." oninput="updateCount(3)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count3">0 ord</span>
+                    <span class="saved-ind" id="saved3">✅ Lagret</span>
+                    <button class="save-btn" onclick="saveTask(3)">💾 Lagre</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section">
+            <h3 style="text-align: center; margin-bottom: 20px;">🎯 Quiz</h3>
+            <div class="quiz-card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: var(--text-dim);">
+                    <span id="qNum">1 / 6</span>
+                    <span id="qScore" style="color: var(--accent);">Poeng: 0</span>
+                </div>
+                <div class="quiz-question" id="qQuestion"></div>
+                <div class="quiz-options" id="qOptions"></div>
+                <div class="quiz-feedback" id="qFeedback"></div>
+                <button class="quiz-next" id="qNext" onclick="nextQ()">Neste →</button>
+            </div>
+        </div>
+
+        <div class="complete-section">
+            <button class="complete-btn" onclick="completeModule()">✅ Fullfør modul</button>
+        </div>
+    </main>
+
+    <script>
+        // Element data (first 20 + some important ones)
+        const elements = [
+            { z: 1, sym: 'H', name: 'Hydrogen', cat: 'nonmetal', mass: 1.008, shells: [1], row: 1, col: 1 },
+            { z: 2, sym: 'He', name: 'Helium', cat: 'noble', mass: 4.003, shells: [2], row: 1, col: 18 },
+            { z: 3, sym: 'Li', name: 'Litium', cat: 'alkali', mass: 6.941, shells: [2,1], row: 2, col: 1 },
+            { z: 4, sym: 'Be', name: 'Beryllium', cat: 'alkaline', mass: 9.012, shells: [2,2], row: 2, col: 2 },
+            { z: 5, sym: 'B', name: 'Bor', cat: 'metalloid', mass: 10.81, shells: [2,3], row: 2, col: 13 },
+            { z: 6, sym: 'C', name: 'Karbon', cat: 'nonmetal', mass: 12.01, shells: [2,4], row: 2, col: 14 },
+            { z: 7, sym: 'N', name: 'Nitrogen', cat: 'nonmetal', mass: 14.01, shells: [2,5], row: 2, col: 15 },
+            { z: 8, sym: 'O', name: 'Oksygen', cat: 'nonmetal', mass: 16.00, shells: [2,6], row: 2, col: 16 },
+            { z: 9, sym: 'F', name: 'Fluor', cat: 'halogen', mass: 19.00, shells: [2,7], row: 2, col: 17 },
+            { z: 10, sym: 'Ne', name: 'Neon', cat: 'noble', mass: 20.18, shells: [2,8], row: 2, col: 18 },
+            { z: 11, sym: 'Na', name: 'Natrium', cat: 'alkali', mass: 22.99, shells: [2,8,1], row: 3, col: 1 },
+            { z: 12, sym: 'Mg', name: 'Magnesium', cat: 'alkaline', mass: 24.31, shells: [2,8,2], row: 3, col: 2 },
+            { z: 13, sym: 'Al', name: 'Aluminium', cat: 'post-transition', mass: 26.98, shells: [2,8,3], row: 3, col: 13 },
+            { z: 14, sym: 'Si', name: 'Silisium', cat: 'metalloid', mass: 28.09, shells: [2,8,4], row: 3, col: 14 },
+            { z: 15, sym: 'P', name: 'Fosfor', cat: 'nonmetal', mass: 30.97, shells: [2,8,5], row: 3, col: 15 },
+            { z: 16, sym: 'S', name: 'Svovel', cat: 'nonmetal', mass: 32.07, shells: [2,8,6], row: 3, col: 16 },
+            { z: 17, sym: 'Cl', name: 'Klor', cat: 'halogen', mass: 35.45, shells: [2,8,7], row: 3, col: 17 },
+            { z: 18, sym: 'Ar', name: 'Argon', cat: 'noble', mass: 39.95, shells: [2,8,8], row: 3, col: 18 },
+            { z: 19, sym: 'K', name: 'Kalium', cat: 'alkali', mass: 39.10, shells: [2,8,8,1], row: 4, col: 1 },
+            { z: 20, sym: 'Ca', name: 'Kalsium', cat: 'alkaline', mass: 40.08, shells: [2,8,8,2], row: 4, col: 2 },
+            { z: 26, sym: 'Fe', name: 'Jern', cat: 'transition', mass: 55.85, shells: [2,8,14,2], row: 4, col: 8 },
+            { z: 29, sym: 'Cu', name: 'Kobber', cat: 'transition', mass: 63.55, shells: [2,8,18,1], row: 4, col: 11 },
+            { z: 30, sym: 'Zn', name: 'Sink', cat: 'transition', mass: 65.38, shells: [2,8,18,2], row: 4, col: 12 },
+            { z: 35, sym: 'Br', name: 'Brom', cat: 'halogen', mass: 79.90, shells: [2,8,18,7], row: 4, col: 17 },
+            { z: 36, sym: 'Kr', name: 'Krypton', cat: 'noble', mass: 83.80, shells: [2,8,18,8], row: 4, col: 18 },
+            { z: 47, sym: 'Ag', name: 'Sølv', cat: 'transition', mass: 107.87, shells: [2,8,18,18,1], row: 5, col: 11 },
+            { z: 79, sym: 'Au', name: 'Gull', cat: 'transition', mass: 196.97, shells: [2,8,18,32,18,1], row: 6, col: 11 }
+        ];
+
+        const categories = {
+            alkali: { name: 'Alkalimetaller', color: 'var(--alkali)' },
+            alkaline: { name: 'Jordalkalimetaller', color: 'var(--alkaline)' },
+            transition: { name: 'Overgangsmetaller', color: 'var(--transition)' },
+            'post-transition': { name: 'Post-overgangsmet.', color: 'var(--post-transition)' },
+            metalloid: { name: 'Halvmetaller', color: 'var(--metalloid)' },
+            nonmetal: { name: 'Ikke-metaller', color: 'var(--nonmetal)' },
+            halogen: { name: 'Halogener', color: 'var(--halogen)' },
+            noble: { name: 'Edelgasser', color: 'var(--noble)' }
+        };
+
+        let activeFilter = null;
+
+        // Build legend
+        function buildLegend() {
+            const legend = document.getElementById('legend');
+            Object.entries(categories).forEach(([key, val]) => {
+                const item = document.createElement('div');
+                item.className = 'legend-item';
+                item.innerHTML = `<div class="legend-color" style="background: ${val.color}"></div>${val.name}`;
+                item.onclick = () => filterByCategory(key);
+                legend.appendChild(item);
+            });
+        }
+
+        // Build periodic table
+        function buildTable() {
+            const table = document.getElementById('periodicTable');
+            
+            // Create 7 rows x 18 cols grid
+            for (let row = 1; row <= 7; row++) {
+                for (let col = 1; col <= 18; col++) {
+                    const el = elements.find(e => e.row === row && e.col === col);
+                    const div = document.createElement('div');
+                    
+                    if (el) {
+                        div.className = `element ${el.cat}`;
+                        div.innerHTML = `
+                            <span class="number">${el.z}</span>
+                            <span class="symbol">${el.sym}</span>
+                            <span class="name">${el.name}</span>
+                        `;
+                        div.onclick = () => showElement(el);
+                    } else {
+                        div.className = 'element empty';
+                    }
+                    table.appendChild(div);
+                }
+            }
+        }
+
+        function filterByCategory(cat) {
+            const items = document.querySelectorAll('.legend-item');
+            const elems = document.querySelectorAll('.element:not(.empty)');
+            
+            if (activeFilter === cat) {
+                activeFilter = null;
+                items.forEach(i => i.classList.remove('active'));
+                elems.forEach(e => e.classList.remove('dimmed'));
+            } else {
+                activeFilter = cat;
+                items.forEach(i => i.classList.remove('active'));
+                event.target.closest('.legend-item').classList.add('active');
+                elems.forEach(e => {
+                    e.classList.toggle('dimmed', !e.classList.contains(cat));
+                });
+            }
+        }
+
+        function showElement(el) {
+            const detail = document.getElementById('elementDetail');
+            const color = categories[el.cat]?.color || 'var(--accent)';
+            
+            document.getElementById('detailSymbol').style.setProperty('--el-color', color);
+            document.getElementById('bigNumber').textContent = el.z;
+            document.getElementById('bigSymbol').textContent = el.sym;
+            document.getElementById('bigName').textContent = el.name;
+            document.getElementById('detailName').textContent = el.name;
+            document.getElementById('detailCategory').textContent = categories[el.cat]?.name || el.cat;
+            
+            document.getElementById('detailProps').innerHTML = `
+                <div class="prop-item"><div class="prop-label">Atomnummer</div><div class="prop-value">${el.z}</div></div>
+                <div class="prop-item"><div class="prop-label">Atommasse</div><div class="prop-value">${el.mass}</div></div>
+                <div class="prop-item"><div class="prop-label">Periode</div><div class="prop-value">${el.row}</div></div>
+                <div class="prop-item"><div class="prop-label">Gruppe</div><div class="prop-value">${el.col}</div></div>
+                <div class="prop-item"><div class="prop-label">Valenselektroner</div><div class="prop-value">${el.shells[el.shells.length - 1]}</div></div>
+            `;
+            
+            const shellNames = ['K', 'L', 'M', 'N', 'O', 'P'];
+            document.getElementById('shellsVisual').innerHTML = el.shells.map((n, i) => `
+                <div class="shell-item">
+                    <div class="shell-ring">${n}</div>
+                    <div class="shell-label">${shellNames[i]}</div>
+                </div>
+            `).join('');
+            
+            detail.classList.add('show');
+            
+            document.querySelectorAll('.element').forEach(e => e.classList.remove('selected'));
+            event.target.closest('.element').classList.add('selected');
+        }
+
+        // Trends
+        const trends = {
+            radius: {
+                title: 'Atomradius',
+                text: 'Atomradius øker nedover i en gruppe fordi det blir flere elektronskall. Atomradius minker bortover i en periode fordi kjernens tiltrekning øker med flere protoner.',
+                arrows: '← Minker bortover → | ↓ Øker nedover ↓'
+            },
+            ionization: {
+                title: 'Ioniseringsenergi',
+                text: 'Ioniseringsenergi er energien som trengs for å fjerne et elektron. Den øker bortover (sterkere kjernetiltrekning) og minker nedover (elektronene er lenger fra kjernen).',
+                arrows: '← Øker bortover → | ↓ Minker nedover ↓'
+            },
+            electronegativity: {
+                title: 'Elektronegativitet',
+                text: 'Elektronegativitet er et atoms evne til å tiltrekke seg elektroner i en binding. Fluor har høyest verdi (4.0). Øker bortover og oppover.',
+                arrows: '← Øker bortover → | ↑ Øker oppover ↑'
+            },
+            metallic: {
+                title: 'Metallkarakter',
+                text: 'Metallkarakter beskriver hvor "metallisk" et grunnstoff er. Metaller avgir elektroner lett. Metallkarakter øker nedover og mot venstre.',
+                arrows: '← Øker mot venstre | ↓ Øker nedover ↓'
+            }
+        };
+
+        function showTrend(type) {
+            document.querySelectorAll('.trend-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const t = trends[type];
+            document.getElementById('trendExplanation').innerHTML = `
+                <strong>${t.title}</strong><br><br>
+                ${t.text}
+                <div class="trend-arrow">${t.arrows}</div>
+            `;
+        }
+
+        // Flashcards
+        const flashcards = [
+            { q: 'Hva er atomnummeret?', a: 'Antall protoner i kjernen. Bestemmer hvilket grunnstoff det er.' },
+            { q: 'Hva er en periode?', a: 'En vannrett rad i periodesystemet. Viser antall elektronskall.' },
+            { q: 'Hva er en gruppe?', a: 'En loddrett kolonne. Grunnstoffer i samme gruppe har like kjemiske egenskaper.' },
+            { q: 'Hva er valenselektroner?', a: 'Elektronene i det ytterste skallet. Bestemmer kjemiske egenskaper.' },
+            { q: 'Hvorfor er edelgasser så stabile?', a: 'De har fullt ytterste skall (8 elektroner, bortsett fra He som har 2).' },
+            { q: 'Hva er elektronegativitet?', a: 'Et atoms evne til å tiltrekke seg elektroner i en kjemisk binding.' },
+            { q: 'Hvilket grunnstoff har høyest elektronegativitet?', a: 'Fluor (F) med verdi 4.0' },
+            { q: 'Hva skjer med atomradius nedover i en gruppe?', a: 'Den øker fordi det blir flere elektronskall.' }
+        ];
+
+        let fcIdx = 0, fcFlip = false;
+
+        function flipFC() {
+            fcFlip = !fcFlip;
+            document.getElementById('fc').classList.toggle('flipped', fcFlip);
+        }
+
+        function nextFC() {
+            fcIdx = (fcIdx + 1) % flashcards.length;
+            updateFC();
+        }
+
+        function prevFC() {
+            fcIdx = (fcIdx - 1 + flashcards.length) % flashcards.length;
+            updateFC();
+        }
+
+        function updateFC() {
+            document.getElementById('fcQ').textContent = flashcards[fcIdx].q;
+            document.getElementById('fcA').textContent = flashcards[fcIdx].a;
+            document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${flashcards.length}`;
+            fcFlip = false;
+            document.getElementById('fc').classList.remove('flipped');
+        }
+
+        // Quiz
+        const quiz = [
+            { q: 'Hvor mange elektroner har karbon i ytterste skall?', opts: ['2', '4', '6', '8'], correct: 1, exp: 'Karbon har 6 elektroner totalt: 2 i K-skall og 4 i L-skall.' },
+            { q: 'Hvilken gruppe er edelgassene i?', opts: ['Gruppe 1', 'Gruppe 17', 'Gruppe 18', 'Gruppe 2'], correct: 2, exp: 'Edelgassene er i gruppe 18, helt til høyre.' },
+            { q: 'Hva øker når du går nedover i en gruppe?', opts: ['Elektronegativitet', 'Ioniseringsenergi', 'Atomradius', 'Antall protoner per skall'], correct: 2, exp: 'Atomradius øker nedover fordi det blir flere elektronskall.' },
+            { q: 'Hvilket grunnstoff har atomnummer 11?', opts: ['Neon', 'Natrium', 'Nitrogen', 'Nikkel'], correct: 1, exp: 'Natrium (Na) har 11 protoner.' },
+            { q: 'Hva har grunnstoffer i samme gruppe til felles?', opts: ['Samme masse', 'Samme antall valenselektroner', 'Samme farge', 'Samme smeltepunkt'], correct: 1, exp: 'Grunnstoffer i samme gruppe har likt antall valenselektroner og dermed like kjemiske egenskaper.' },
+            { q: 'Hva er spesielt med halogener?', opts: ['De er metaller', 'De har 7 valenselektroner', 'De er edelgasser', 'De leder strøm'], correct: 1, exp: 'Halogener (F, Cl, Br, I) har 7 valenselektroner og mangler bare 1 for fullt skall.' }
+        ];
+
+        let qIdx = 0, qScore = 0, qAnswered = false;
+
+        function initQuiz() {
+            qIdx = 0;
+            qScore = 0;
+            showQ();
+        }
+
+        function showQ() {
+            const q = quiz[qIdx];
+            document.getElementById('qQuestion').textContent = q.q;
+            document.getElementById('qNum').textContent = `${qIdx + 1} / ${quiz.length}`;
+            document.getElementById('qScore').textContent = `Poeng: ${qScore}`;
+            
+            const opts = document.getElementById('qOptions');
+            opts.innerHTML = '';
+            q.opts.forEach((o, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.textContent = o;
+                btn.onclick = () => selectQ(i);
+                opts.appendChild(btn);
+            });
+            
+            document.getElementById('qFeedback').classList.remove('show');
+            document.getElementById('qNext').classList.remove('show');
+            qAnswered = false;
+        }
+
+        function selectQ(i) {
+            if (qAnswered) return;
+            qAnswered = true;
+            
+            const q = quiz[qIdx];
+            const opts = document.querySelectorAll('.quiz-option');
+            opts.forEach((o, idx) => {
+                o.classList.add('disabled');
+                if (idx === q.correct) o.classList.add('correct');
+                if (idx === i && i !== q.correct) o.classList.add('wrong');
+            });
+            
+            const fb = document.getElementById('qFeedback');
+            if (i === q.correct) {
+                qScore++;
+                document.getElementById('qScore').textContent = `Poeng: ${qScore}`;
+                fb.innerHTML = `<strong>✅ Riktig!</strong> ${q.exp}`;
+                fb.style.background = 'rgba(16, 185, 129, 0.1)';
+            } else {
+                fb.innerHTML = `<strong>❌ Feil.</strong> ${q.exp}`;
+                fb.style.background = 'rgba(239, 68, 68, 0.1)';
+            }
+            fb.classList.add('show');
+            document.getElementById('qNext').classList.add('show');
+        }
+
+        function nextQ() {
+            qIdx++;
+            if (qIdx >= quiz.length) {
+                alert(`Ferdig! Du fikk ${qScore}/${quiz.length}`);
+                initQuiz();
+            } else {
+                showQ();
+            }
+        }
+
+        function completeModule() {
+            const c = JSON.parse(localStorage.getItem('completedModules') || '[]');
+            if (!c.includes(4)) { c.push(4); localStorage.setItem('completedModules', JSON.stringify(c)); }
+            window.location.href = 'index.html';
+        }
+
+        // Init
+        buildLegend();
+        buildTable();
+        initQuiz();
+            const MODUL_KEY = 'modul4';
+
+        // Skriveoppgaver
+        function showTask(i) {
+            document.querySelectorAll('.writing-tab').forEach((t,idx) => t.classList.toggle('active', idx===i));
+            document.querySelectorAll('.writing-task').forEach((t,idx) => t.classList.toggle('active', idx===i));
+        }
+        function updateCount(i) {
+            const t = document.getElementById('write'+i).value.trim();
+            document.getElementById('count'+i).textContent = (t ? t.split(/\s+/).length : 0) + ' ord';
+        }
+        function saveTask(i) {
+            localStorage.setItem(MODUL_KEY+'_task'+i, document.getElementById('write'+i).value);
+            const ind = document.getElementById('saved'+i);
+            ind.classList.add('show');
+            setTimeout(() => ind.classList.remove('show'), 2000);
+        }
+        function loadTasks() {
+            for (let i=0; i<4; i++) {
+                const s = localStorage.getItem(MODUL_KEY+'_task'+i);
+                if (s) { document.getElementById('write'+i).value = s; updateCount(i); }
+            }
+        }
+        loadTasks();
+
+    </script>
+</body>
+</html>

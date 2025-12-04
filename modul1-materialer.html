@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.1 Materialer - Interaktiv modul</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg: #0a0a0f;
+            --card: #12121a;
+            --accent: #00d4aa;
+            --accent2: #10b981;
+            --metal: #64748b;
+            --plastic: #8b5cf6;
+            --ceramic: #f97316;
+            --composite: #ec4899;
+            --text: #f0f0f0;
+            --text-dim: #888;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-back {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-back:hover { color: var(--accent); }
+
+        .nav-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+        }
+
+        main {
+            padding-top: 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .section-number {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .section-desc {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Material categories */
+        .material-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .material-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .material-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--mat-color);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .material-card:hover::before,
+        .material-card.active::before {
+            transform: scaleX(1);
+        }
+
+        .material-card:hover,
+        .material-card.active {
+            border-color: var(--mat-color);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .material-card[data-type="metal"] { --mat-color: var(--metal); }
+        .material-card[data-type="plastic"] { --mat-color: var(--plastic); }
+        .material-card[data-type="ceramic"] { --mat-color: var(--ceramic); }
+        .material-card[data-type="composite"] { --mat-color: var(--composite); }
+
+        .material-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .material-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .material-desc {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Material detail panel */
+        .detail-panel {
+            background: var(--card);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 30px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        .detail-panel.active { display: block; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .detail-icon {
+            font-size: 4rem;
+        }
+
+        .detail-title h2 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-title p {
+            color: var(--text-dim);
+        }
+
+        /* Properties visualization */
+        .properties-section {
+            margin-bottom: 30px;
+        }
+
+        .properties-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .property-bars {
+            display: grid;
+            gap: 15px;
+        }
+
+        .property-bar {
+            display: grid;
+            grid-template-columns: 140px 1fr 50px;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .property-name {
+            font-size: 0.95rem;
+        }
+
+        .bar-container {
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+            background: var(--bar-color, var(--accent));
+        }
+
+        .property-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+        }
+
+        /* Examples grid */
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .example-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .example-item:hover {
+            background: rgba(255,255,255,0.1);
+            transform: scale(1.05);
+        }
+
+        .example-item span {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* Interactive Lab */
+        .lab-section {
+            background: var(--card);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 40px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .lab-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lab-desc {
+            color: var(--text-dim);
+            margin-bottom: 30px;
+        }
+
+        .lab-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+
+        @media (max-width: 800px) {
+            .lab-container { grid-template-columns: 1fr; }
+        }
+
+        .test-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 30px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .test-sample {
+            width: 150px;
+            height: 150px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            margin-bottom: 20px;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .test-sample.metal { background: linear-gradient(135deg, #64748b, #94a3b8); }
+        .test-sample.plastic { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+        .test-sample.ceramic { background: linear-gradient(135deg, #f97316, #fb923c); }
+        .test-sample.composite { background: linear-gradient(135deg, #ec4899, #f472b6); }
+
+        /* Test effects */
+        .test-sample.heated {
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.6);
+            animation: glow 1s ease-in-out infinite;
+        }
+
+        .test-sample.hammered {
+            animation: shake 0.5s ease;
+        }
+
+        .test-sample.stretched {
+            transform: scaleX(1.5);
+        }
+
+        .test-sample.current {
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.8);
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 40px rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 60px rgba(239, 68, 68, 0.8); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .test-result {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            min-height: 60px;
+        }
+
+        .lab-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .control-group h4 {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+        }
+
+        .material-select {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .select-btn {
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            color: var(--text);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .select-btn:hover { background: rgba(255,255,255,0.1); }
+        .select-btn.active { border-color: var(--accent); background: rgba(0, 212, 170, 0.1); }
+
+        .test-buttons {
+            display: grid;
+            gap: 10px;
+        }
+
+        .test-btn {
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border: none;
+            border-radius: 12px;
+            color: var(--text);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        /* Comparison tool */
+        .compare-section {
+            background: var(--card);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 40px 0;
+        }
+
+        .compare-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .compare-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .compare-dropdown {
+            padding: 12px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .compare-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-property {
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .chart-property h4 {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-bottom: 15px;
+        }
+
+        .chart-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chart-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-label {
+            width: 80px;
+            font-size: 0.8rem;
+        }
+
+        .chart-bar {
+            flex: 1;
+            height: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+        }
+
+        /* Skriveoppgaver */
+        .writing-section {
+            background: var(--card);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 40px 0;
+        }
+
+        .writing-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .writing-tab {
+            padding: 12px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text);
+            transition: all 0.3s;
+        }
+
+        .writing-tab:hover { border-color: var(--accent); }
+        .writing-tab.active { 
+            background: rgba(0, 212, 170, 0.15); 
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .writing-task {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .writing-task.active { display: block; }
+
+        .task-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .task-description {
+            color: var(--text-dim);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .task-hints {
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .task-hints summary {
+            cursor: pointer;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .task-hints ul {
+            margin-top: 10px;
+            padding-left: 20px;
+            color: var(--text-dim);
+        }
+
+        .task-hints li { margin: 5px 0; }
+
+        .writing-area {
+            width: 100%;
+            min-height: 200px;
+            background: rgba(255,255,255,0.03);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text);
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        .writing-area:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .writing-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .word-count {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .save-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 170, 0.3);
+        }
+
+        .saved-indicator {
+            color: var(--success);
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .saved-indicator.show { opacity: 1; }
+
+        /* Quiz */
+        .quiz-section {
+            background: var(--card);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 40px 0;
+        }
+
+        .quiz-card {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .quiz-question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .quiz-option {
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .quiz-option:hover:not(.disabled) { border-color: var(--accent); }
+        .quiz-option.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--success); }
+        .quiz-option.wrong { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; }
+
+        .quiz-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            color: var(--text-dim);
+        }
+
+        .quiz-feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .quiz-feedback.show { display: block; }
+
+        .quiz-next {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            display: none;
+        }
+
+        .quiz-next.show { display: inline-block; }
+
+        /* Flashcards */
+        .flashcard-section {
+            margin: 40px 0;
+        }
+
+        .flashcard-container {
+            max-width: 500px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 250px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped { transform: rotateY(180deg); }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .flashcard-front {
+            background: linear-gradient(135deg, var(--card), rgba(0, 212, 170, 0.1));
+            border: 2px solid var(--accent);
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), var(--card));
+            border: 2px solid var(--success);
+            transform: rotateY(180deg);
+        }
+
+        .fc-question { font-size: 1.3rem; font-weight: 600; }
+        .fc-hint { color: var(--text-dim); font-size: 0.85rem; margin-top: 10px; }
+        .fc-answer { font-size: 1.1rem; line-height: 1.6; }
+
+        .fc-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .fc-btn {
+            padding: 10px 25px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 20px;
+            color: var(--text);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .fc-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .fc-counter {
+            text-align: center;
+            color: var(--text-dim);
+            margin-top: 15px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Complete */
+        .complete-section {
+            text-align: center;
+            padding: 50px 0;
+        }
+
+        .complete-btn {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .complete-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Tilbake
+        </a>
+        <span class="nav-title">MODUL 3.1 • MATERIALER</span>
+    </nav>
+
+    <main>
+        <div class="section-header">
+            <div class="section-number">KAPITTEL 3.1</div>
+            <h1 class="section-title">Materialer</h1>
+            <p class="section-desc">Utforsk de fire hovedgruppene av materialer: metaller, plast, keramikk og komposittmaterialer. Lær om deres egenskaper og bruksområder!</p>
+        </div>
+
+        <!-- Material Categories -->
+        <div class="material-grid">
+            <div class="material-card" data-type="metal" onclick="showMaterial('metal')">
+                <div class="material-icon">🔩</div>
+                <div class="material-name">Metaller</div>
+                <div class="material-desc">Sterke, formbare materialer som leder strøm og varme. Brukes i bygg, kjøretøy og elektronikk.</div>
+            </div>
+            <div class="material-card" data-type="plastic" onclick="showMaterial('plastic')">
+                <div class="material-icon">🧴</div>
+                <div class="material-name">Plast (polymerer)</div>
+                <div class="material-desc">Lette, formbare materialer laget av lange molekylkjeder. Finnes i utallige varianter.</div>
+            </div>
+            <div class="material-card" data-type="ceramic" onclick="showMaterial('ceramic')">
+                <div class="material-icon">🏺</div>
+                <div class="material-name">Keramikk</div>
+                <div class="material-desc">Harde, varmebestandige materialer. Brukes i fliser, glass og høyteknologi.</div>
+            </div>
+            <div class="material-card" data-type="composite" onclick="showMaterial('composite')">
+                <div class="material-icon">🛩️</div>
+                <div class="material-name">Komposittmaterialer</div>
+                <div class="material-desc">Kombinerer flere materialer for å få de beste egenskapene fra hver.</div>
+            </div>
+        </div>
+
+        <!-- Detail Panels -->
+        <div class="detail-panel" id="metal-detail">
+            <div class="detail-header">
+                <div class="detail-icon">🔩</div>
+                <div class="detail-title">
+                    <h2>Metaller</h2>
+                    <p>Grunnstoffene til venstre i periodesystemet</p>
+                </div>
+            </div>
+            <div class="properties-section">
+                <h3>📊 Egenskaper</h3>
+                <div class="property-bars">
+                    <div class="property-bar">
+                        <span class="property-name">Styrke</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 85%; --bar-color: var(--metal);"></div></div>
+                        <span class="property-value">85%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Formbarhet</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 90%; --bar-color: var(--metal);"></div></div>
+                        <span class="property-value">90%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Ledningsevne</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 95%; --bar-color: var(--metal);"></div></div>
+                        <span class="property-value">95%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Korrosjonsbestandighet</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 40%; --bar-color: var(--metal);"></div></div>
+                        <span class="property-value">40%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="properties-section">
+                <h3>🔧 Eksempler og bruksområder</h3>
+                <div class="examples-grid">
+                    <div class="example-item"><span>🚗</span>Stål - biler</div>
+                    <div class="example-item"><span>✈️</span>Aluminium - fly</div>
+                    <div class="example-item"><span>🔌</span>Kobber - ledninger</div>
+                    <div class="example-item"><span>💍</span>Gull - smykker</div>
+                    <div class="example-item"><span>🏗️</span>Jern - konstruksjon</div>
+                    <div class="example-item"><span>🔋</span>Litium - batterier</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-panel" id="plastic-detail">
+            <div class="detail-header">
+                <div class="detail-icon">🧴</div>
+                <div class="detail-title">
+                    <h2>Plast (polymerer)</h2>
+                    <p>Lange kjeder av karbon og hydrogen</p>
+                </div>
+            </div>
+            <div class="properties-section">
+                <h3>📊 Egenskaper</h3>
+                <div class="property-bars">
+                    <div class="property-bar">
+                        <span class="property-name">Styrke</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 50%; --bar-color: var(--plastic);"></div></div>
+                        <span class="property-value">50%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Formbarhet</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 95%; --bar-color: var(--plastic);"></div></div>
+                        <span class="property-value">95%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Vekt (lett)</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 95%; --bar-color: var(--plastic);"></div></div>
+                        <span class="property-value">95%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Korrosjonsbestandighet</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 90%; --bar-color: var(--plastic);"></div></div>
+                        <span class="property-value">90%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="properties-section">
+                <h3>🔧 Eksempler og bruksområder</h3>
+                <div class="examples-grid">
+                    <div class="example-item"><span>🍶</span>PET - flasker</div>
+                    <div class="example-item"><span>🛍️</span>PE - poser</div>
+                    <div class="example-item"><span>🔌</span>PVC - rør</div>
+                    <div class="example-item"><span>🧸</span>PP - leker</div>
+                    <div class="example-item"><span>☕</span>PS - kopper</div>
+                    <div class="example-item"><span>🚘</span>ABS - bildeler</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-panel" id="ceramic-detail">
+            <div class="detail-header">
+                <div class="detail-icon">🏺</div>
+                <div class="detail-title">
+                    <h2>Keramikk</h2>
+                    <p>Uorganiske, ikke-metalliske materialer</p>
+                </div>
+            </div>
+            <div class="properties-section">
+                <h3>📊 Egenskaper</h3>
+                <div class="property-bars">
+                    <div class="property-bar">
+                        <span class="property-name">Hardhet</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 95%; --bar-color: var(--ceramic);"></div></div>
+                        <span class="property-value">95%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Varmebestandighet</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 98%; --bar-color: var(--ceramic);"></div></div>
+                        <span class="property-value">98%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Sprøhet</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 90%; --bar-color: var(--ceramic);"></div></div>
+                        <span class="property-value">90%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Kjemisk motstand</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 85%; --bar-color: var(--ceramic);"></div></div>
+                        <span class="property-value">85%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="properties-section">
+                <h3>🔧 Eksempler og bruksområder</h3>
+                <div class="examples-grid">
+                    <div class="example-item"><span>🪟</span>Glass - vinduer</div>
+                    <div class="example-item"><span>🧱</span>Tegl - bygninger</div>
+                    <div class="example-item"><span>🍽️</span>Porselen - servise</div>
+                    <div class="example-item"><span>🦷</span>Tannkeramikk</div>
+                    <div class="example-item"><span>🚀</span>Varmeskjold</div>
+                    <div class="example-item"><span>⚡</span>Isolatorer</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-panel" id="composite-detail">
+            <div class="detail-header">
+                <div class="detail-icon">🛩️</div>
+                <div class="detail-title">
+                    <h2>Komposittmaterialer</h2>
+                    <p>To eller flere materialer kombinert</p>
+                </div>
+            </div>
+            <div class="properties-section">
+                <h3>📊 Egenskaper</h3>
+                <div class="property-bars">
+                    <div class="property-bar">
+                        <span class="property-name">Styrke/vekt</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 98%; --bar-color: var(--composite);"></div></div>
+                        <span class="property-value">98%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Tilpasningsevne</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 95%; --bar-color: var(--composite);"></div></div>
+                        <span class="property-value">95%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Korrosjonsbestandighet</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 90%; --bar-color: var(--composite);"></div></div>
+                        <span class="property-value">90%</span>
+                    </div>
+                    <div class="property-bar">
+                        <span class="property-name">Kostnad</span>
+                        <div class="bar-container"><div class="bar-fill" style="width: 30%; --bar-color: var(--composite);"></div></div>
+                        <span class="property-value">Høy</span>
+                    </div>
+                </div>
+            </div>
+            <div class="properties-section">
+                <h3>🔧 Eksempler og bruksområder</h3>
+                <div class="examples-grid">
+                    <div class="example-item"><span>✈️</span>Karbonfiber - fly</div>
+                    <div class="example-item"><span>🎿</span>Glassfiber - ski</div>
+                    <div class="example-item"><span>🏗️</span>Armert betong</div>
+                    <div class="example-item"><span>🛥️</span>Båtskrog</div>
+                    <div class="example-item"><span>🚴</span>Sykkelrammer</div>
+                    <div class="example-item"><span>🏎️</span>Racerbiler</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Lab -->
+        <div class="lab-section">
+            <h3 class="lab-title">🔬 Materiallab</h3>
+            <p class="lab-desc">Test ulike materialer og se hvordan de reagerer på varme, slag og strøm!</p>
+            
+            <div class="lab-container">
+                <div class="test-area">
+                    <div class="test-sample metal" id="testSample">🔩</div>
+                    <div class="test-result" id="testResult">Velg et materiale og utfør en test</div>
+                </div>
+                
+                <div class="lab-controls">
+                    <div class="control-group">
+                        <h4>Velg materiale</h4>
+                        <div class="material-select">
+                            <button class="select-btn active" onclick="selectLabMaterial('metal', '🔩')">🔩 Metall</button>
+                            <button class="select-btn" onclick="selectLabMaterial('plastic', '🧴')">🧴 Plast</button>
+                            <button class="select-btn" onclick="selectLabMaterial('ceramic', '🏺')">🏺 Keramikk</button>
+                            <button class="select-btn" onclick="selectLabMaterial('composite', '🛩️')">🛩️ Kompositt</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h4>Utfør test</h4>
+                        <div class="test-buttons">
+                            <button class="test-btn" onclick="runTest('heat')">🔥 Varm opp</button>
+                            <button class="test-btn" onclick="runTest('hammer')">🔨 Slå på</button>
+                            <button class="test-btn" onclick="runTest('stretch')">↔️ Strekk</button>
+                            <button class="test-btn" onclick="runTest('current')">⚡ Send strøm</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flashcards -->
+        <div class="flashcard-section">
+            <h2 style="text-align: center; margin-bottom: 30px;">📝 Flashcards</h2>
+            <div class="flashcard-container">
+                <div class="flashcard" id="flashcard" onclick="flipFC()">
+                    <div class="flashcard-face flashcard-front">
+                        <div class="fc-question" id="fcQ">Hva er et metall?</div>
+                        <div class="fc-hint">Klikk for svar</div>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                        <div class="fc-answer" id="fcA">Et grunnstoff som leder strøm og varme, er formbart og har metallglans. Metaller har metallbinding med frie elektroner.</div>
+                    </div>
+                </div>
+                <div class="fc-nav">
+                    <button class="fc-btn" onclick="prevFC()">← Forrige</button>
+                    <button class="fc-btn" onclick="nextFC()">Neste →</button>
+                </div>
+                <div class="fc-counter" id="fcCounter">1 / 8</div>
+            </div>
+        </div>
+
+        <!-- Skriveoppgaver -->
+        <div class="writing-section">
+            <h2 style="text-align: center; margin-bottom: 30px;">✍️ Skriveoppgaver</h2>
+            
+            <div class="writing-tabs">
+                <button class="writing-tab active" onclick="showTask(0)">Komposittmaterialer</button>
+                <button class="writing-tab" onclick="showTask(1)">Plast vs Metall</button>
+                <button class="writing-tab" onclick="showTask(2)">Bærekraft</button>
+                <button class="writing-tab" onclick="showTask(3)">Fremtidens materialer</button>
+            </div>
+
+            <!-- Oppgave 1: Kompositt -->
+            <div class="writing-task active" id="task0">
+                <div class="task-title">🔧 Komposittmaterialer i hverdagen</div>
+                <div class="task-description">
+                    Komposittmaterialer kombinerer to eller flere materialer for å få bedre egenskaper enn hvert materiale har alene. 
+                    Forklar hva et komposittmateriale er, og gi minst to eksempler fra hverdagen. Beskriv hvilke materialer som er kombinert og hvorfor.
+                </div>
+                <details class="task-hints">
+                    <summary>💡 Tips og stikkord</summary>
+                    <ul>
+                        <li>Glassfiberarmert plast (GRP) - brukes i båter, ski</li>
+                        <li>Karbonfiber - sykler, biler, fly</li>
+                        <li>Armert betong - stål + betong i bygninger</li>
+                        <li>Tenk: Hva gir styrke? Hva gir fleksibilitet?</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write0" placeholder="Skriv svaret ditt her..." oninput="updateCount(0)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count0">0 ord</span>
+                    <span class="saved-indicator" id="saved0">✅ Lagret!</span>
+                    <button class="save-btn" onclick="saveTask(0)">💾 Lagre svar</button>
+                </div>
+            </div>
+
+            <!-- Oppgave 2: Plast vs Metall -->
+            <div class="writing-task" id="task1">
+                <div class="task-title">⚖️ Sammenligning: Plast vs Metall</div>
+                <div class="task-description">
+                    Du skal velge materiale til en ny vannflaske. Sammenlign plast og metall (f.eks. aluminium) som mulige materialer. 
+                    Diskuter fordeler og ulemper med begge, og konkluder med hvilket materiale du ville valgt og hvorfor.
+                </div>
+                <details class="task-hints">
+                    <summary>💡 Tips og stikkord</summary>
+                    <ul>
+                        <li>Vekt - hvilket er lettest?</li>
+                        <li>Holdbarhet - hva tåler støt best?</li>
+                        <li>Miljø - resirkulering, produksjon</li>
+                        <li>Kostnad - hva er billigst?</li>
+                        <li>Helse - BPA, smak på vannet?</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write1" placeholder="Skriv svaret ditt her..." oninput="updateCount(1)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count1">0 ord</span>
+                    <span class="saved-indicator" id="saved1">✅ Lagret!</span>
+                    <button class="save-btn" onclick="saveTask(1)">💾 Lagre svar</button>
+                </div>
+            </div>
+
+            <!-- Oppgave 3: Bærekraft -->
+            <div class="writing-task" id="task2">
+                <div class="task-title">🌍 Materialer og miljø</div>
+                <div class="task-description">
+                    Velg ett materiale (metall, plast, keramikk eller kompositt) og drøft hvor bærekraftig det er. 
+                    Tenk på hele livsløpet: utvinning av råstoff, produksjon, bruk og avfallshåndtering. 
+                    Hva kan gjøres for å gjøre bruken av dette materialet mer miljøvennlig?
+                </div>
+                <details class="task-hints">
+                    <summary>💡 Tips og stikkord</summary>
+                    <ul>
+                        <li>Hvor kommer råstoffet fra? (gruver, olje, sand)</li>
+                        <li>Hvor mye energi trengs i produksjonen?</li>
+                        <li>Kan materialet resirkuleres?</li>
+                        <li>Hva skjer når det kastes? (nedbrytning, forbrenning)</li>
+                        <li>Finnes det miljøvennlige alternativer?</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write2" placeholder="Skriv svaret ditt her..." oninput="updateCount(2)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count2">0 ord</span>
+                    <span class="saved-indicator" id="saved2">✅ Lagret!</span>
+                    <button class="save-btn" onclick="saveTask(2)">💾 Lagre svar</button>
+                </div>
+            </div>
+
+            <!-- Oppgave 4: Fremtiden -->
+            <div class="writing-task" id="task3">
+                <div class="task-title">🚀 Fremtidens materialer</div>
+                <div class="task-description">
+                    Forskere utvikler stadig nye materialer med fantastiske egenskaper - grafen, selvhelende plast, aerogel, og mer. 
+                    Velg et produkt du bruker daglig (mobil, klær, sykkel, etc.) og beskriv hvordan det kan forbedres med fremtidens materialer. 
+                    Bruk fantasien, men forklar hvilke egenskaper det nye materialet må ha.
+                </div>
+                <details class="task-hints">
+                    <summary>💡 Tips og stikkord</summary>
+                    <ul>
+                        <li>Grafen - sterkere enn stål, leder strøm</li>
+                        <li>Selvhelende materialer - reparerer seg selv</li>
+                        <li>Formminne-metaller - husker sin opprinnelige form</li>
+                        <li>Nanomaterialer - ekstremt små strukturer</li>
+                        <li>Biologisk nedbrytbare materialer</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write3" placeholder="Skriv svaret ditt her..." oninput="updateCount(3)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count3">0 ord</span>
+                    <span class="saved-indicator" id="saved3">✅ Lagret!</span>
+                    <button class="save-btn" onclick="saveTask(3)">💾 Lagre svar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section">
+            <h2 style="text-align: center; margin-bottom: 30px;">🎯 Test deg selv</h2>
+            <div class="quiz-card">
+                <div class="quiz-progress">
+                    <span id="qNum">Spørsmål 1 av 6</span>
+                    <span style="color: var(--accent);" id="qScore">Poeng: 0</span>
+                </div>
+                <div class="quiz-question" id="qQuestion"></div>
+                <div class="quiz-options" id="qOptions"></div>
+                <div class="quiz-feedback" id="qFeedback"></div>
+                <button class="quiz-next" id="qNext" onclick="nextQ()">Neste →</button>
+            </div>
+        </div>
+
+        <div class="complete-section">
+            <button class="complete-btn" onclick="completeModule()">✅ Fullfør modul</button>
+        </div>
+    </main>
+
+    <script>
+        // Material details
+        function showMaterial(type) {
+            document.querySelectorAll('.material-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.detail-panel').forEach(p => p.classList.remove('active'));
+            
+            document.querySelector(`[data-type="${type}"]`).classList.add('active');
+            document.getElementById(`${type}-detail`).classList.add('active');
+        }
+
+        // Lab
+        let currentLabMaterial = 'metal';
+        let currentIcon = '🔩';
+
+        const testResults = {
+            metal: {
+                heat: 'Metallet leder varme godt og blir varmt over hele overflaten. Høyt smeltepunkt!',
+                hammer: 'Metallet bøyer seg og holder formen. Metallbindingen gjør det formbart!',
+                stretch: 'Metallet strekkes og blir tynnere, men brekker ikke. Duktilt!',
+                current: 'Strømmen går rett igjennom! Frie elektroner leder elektrisitet.'
+            },
+            plastic: {
+                heat: 'Plasten blir myk og bøyelig. Ved høy temp smelter den!',
+                hammer: 'Plasten spretter litt tilbake. Noen typer kan sprekke.',
+                stretch: 'Plasten strekkes godt før den ryker. Polymerkjedene glir fra hverandre.',
+                current: 'Ingen strøm går gjennom. Plast er en isolator!'
+            },
+            ceramic: {
+                heat: 'Keramikken tåler ekstrem varme. Brukes som varmeskjold!',
+                hammer: 'KRASJ! Keramikken knuser. Den er hard men sprø.',
+                stretch: 'Ingen strekking mulig. Keramikk er helt stivt.',
+                current: 'Ingen strøm. Keramikk er en utmerket isolator.'
+            },
+            composite: {
+                heat: 'Varierer etter type. Karbonfiber tåler høy varme godt.',
+                hammer: 'Absorberer kraften godt. Sterkere enn metall per vekt!',
+                stretch: 'Fibrene holder godt sammen. Svært sterk i fiberretningen.',
+                current: 'Karbonfiber leder litt strøm, glassfiber isolerer.'
+            }
+        };
+
+        function selectLabMaterial(type, icon) {
+            currentLabMaterial = type;
+            currentIcon = icon;
+            
+            document.querySelectorAll('.select-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const sample = document.getElementById('testSample');
+            sample.className = 'test-sample ' + type;
+            sample.textContent = icon;
+            document.getElementById('testResult').textContent = 'Velg en test å utføre';
+        }
+
+        function runTest(testType) {
+            const sample = document.getElementById('testSample');
+            const result = document.getElementById('testResult');
+            
+            // Reset
+            sample.classList.remove('heated', 'hammered', 'stretched', 'current');
+            
+            // Add effect
+            setTimeout(() => {
+                if (testType === 'heat') sample.classList.add('heated');
+                if (testType === 'hammer') sample.classList.add('hammered');
+                if (testType === 'stretch') sample.classList.add('stretched');
+                if (testType === 'current') sample.classList.add('current');
+            }, 100);
+            
+            result.textContent = testResults[currentLabMaterial][testType];
+            
+            // Reset after delay
+            setTimeout(() => {
+                sample.classList.remove('heated', 'hammered', 'stretched', 'current');
+            }, 3000);
+        }
+
+        // Flashcards
+        const flashcards = [
+            { q: 'Hva er et metall?', a: 'Et grunnstoff som leder strøm og varme, er formbart og har metallglans. Har metallbinding med frie elektroner.' },
+            { q: 'Hva er plast laget av?', a: 'Lange kjeder av molekyler kalt polymerer, hovedsakelig karbon og hydrogen fra olje/naturgass.' },
+            { q: 'Hvorfor er keramikk sprø?', a: 'Fordi det har sterke, men stive bindinger. Atomene kan ikke gli over hverandre.' },
+            { q: 'Hva er et komposittmateriale?', a: 'Et materiale som kombinerer to eller flere ulike materialer for å få bedre egenskaper enn hvert materiale alene.' },
+            { q: 'Hvorfor leder metaller strøm?', a: 'Fordi de har frie elektroner som kan bevege seg gjennom materialet.' },
+            { q: 'Hva er forskjellen på termoplast og herdeplast?', a: 'Termoplast kan smeltes om og om igjen. Herdeplast herder permanent og kan ikke smeltes på nytt.' },
+            { q: 'Gi et eksempel på komposittmateriale', a: 'Armert betong (betong + stål), karbonfiber (karbon + epoksy), glassfiber (glass + plast).' },
+            { q: 'Hva bestemmer et materiales egenskaper?', a: 'Atomene det består av, hvordan de er bundet sammen, og strukturen/oppbygningen.' }
+        ];
+
+        let fcIndex = 0;
+        let fcFlipped = false;
+
+        function flipFC() {
+            fcFlipped = !fcFlipped;
+            document.getElementById('flashcard').classList.toggle('flipped', fcFlipped);
+        }
+
+        function nextFC() {
+            fcIndex = (fcIndex + 1) % flashcards.length;
+            updateFC();
+        }
+
+        function prevFC() {
+            fcIndex = (fcIndex - 1 + flashcards.length) % flashcards.length;
+            updateFC();
+        }
+
+        function updateFC() {
+            document.getElementById('fcQ').textContent = flashcards[fcIndex].q;
+            document.getElementById('fcA').textContent = flashcards[fcIndex].a;
+            document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${flashcards.length}`;
+            fcFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+        }
+
+        // Quiz
+        const quizData = [
+            {
+                q: 'Hvilket materiale leder strøm best?',
+                opts: ['Plast', 'Keramikk', 'Metall', 'Glass'],
+                correct: 2,
+                exp: 'Metaller har frie elektroner som kan bevege seg og lede strøm.'
+            },
+            {
+                q: 'Hva er hovedingrediensen i plast?',
+                opts: ['Silisium', 'Karbon og hydrogen', 'Jern', 'Kalsium'],
+                correct: 1,
+                exp: 'Plast er polymerer bygget hovedsakelig av karbon og hydrogen fra olje.'
+            },
+            {
+                q: 'Hvilket materiale har best styrke/vekt-forhold?',
+                opts: ['Stål', 'Betong', 'Karbonfiber', 'Aluminium'],
+                correct: 2,
+                exp: 'Karbonfiber er svært lett og sterkt - brukes i fly og sportsutstyr.'
+            },
+            {
+                q: 'Hvorfor brukes keramikk i varmeskjold?',
+                opts: ['Det er billig', 'Det leder varme godt', 'Det tåler ekstrem varme', 'Det er lett'],
+                correct: 2,
+                exp: 'Keramikk har svært høyt smeltepunkt og isolerer mot varme.'
+            },
+            {
+                q: 'Hva er armert betong et eksempel på?',
+                opts: ['Metall', 'Keramikk', 'Plast', 'Komposittmateriale'],
+                correct: 3,
+                exp: 'Armert betong kombinerer betong (god i trykk) med stål (god i strekk).'
+            },
+            {
+                q: 'Hvilket utsagn om metaller er FEIL?',
+                opts: ['De leder varme', 'De er formbare', 'De er gode isolatorer', 'De har metallglans'],
+                correct: 2,
+                exp: 'Metaller er ledere, ikke isolatorer. De leder både strøm og varme.'
+            }
+        ];
+
+        let qIndex = 0;
+        let qScore = 0;
+        let qAnswered = false;
+
+        function initQuiz() {
+            qIndex = 0;
+            qScore = 0;
+            showQ();
+        }
+
+        function showQ() {
+            const q = quizData[qIndex];
+            document.getElementById('qQuestion').textContent = q.q;
+            document.getElementById('qNum').textContent = `Spørsmål ${qIndex + 1} av ${quizData.length}`;
+            document.getElementById('qScore').textContent = `Poeng: ${qScore}`;
+            
+            const opts = document.getElementById('qOptions');
+            opts.innerHTML = '';
+            q.opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.textContent = opt;
+                btn.onclick = () => selectQ(i);
+                opts.appendChild(btn);
+            });
+            
+            document.getElementById('qFeedback').classList.remove('show');
+            document.getElementById('qFeedback').className = 'quiz-feedback';
+            document.getElementById('qNext').classList.remove('show');
+            qAnswered = false;
+        }
+
+        function selectQ(i) {
+            if (qAnswered) return;
+            qAnswered = true;
+            
+            const q = quizData[qIndex];
+            const opts = document.querySelectorAll('.quiz-option');
+            
+            opts.forEach((opt, idx) => {
+                opt.classList.add('disabled');
+                if (idx === q.correct) opt.classList.add('correct');
+                if (idx === i && i !== q.correct) opt.classList.add('wrong');
+            });
+            
+            const fb = document.getElementById('qFeedback');
+            if (i === q.correct) {
+                qScore++;
+                document.getElementById('qScore').textContent = `Poeng: ${qScore}`;
+                fb.innerHTML = `<strong>✅ Riktig!</strong><br>${q.exp}`;
+                fb.style.background = 'rgba(16, 185, 129, 0.1)';
+                fb.style.border = '1px solid var(--success)';
+            } else {
+                fb.innerHTML = `<strong>❌ Feil</strong><br>${q.exp}`;
+                fb.style.background = 'rgba(239, 68, 68, 0.1)';
+                fb.style.border = '1px solid #ef4444';
+            }
+            fb.classList.add('show');
+            document.getElementById('qNext').classList.add('show');
+            
+            if (qIndex === quizData.length - 1) {
+                document.getElementById('qNext').textContent = 'Se resultat';
+            }
+        }
+
+        function nextQ() {
+            qIndex++;
+            if (qIndex >= quizData.length) {
+                alert(`Quiz fullført! Du fikk ${qScore} av ${quizData.length} riktige.`);
+                initQuiz();
+            } else {
+                showQ();
+            }
+        }
+
+        function completeModule() {
+            const completed = JSON.parse(localStorage.getItem('completedModules') || '[]');
+            if (!completed.includes(1)) {
+                completed.push(1);
+                localStorage.setItem('completedModules', JSON.stringify(completed));
+            }
+            window.location.href = 'index.html';
+        }
+
+        // Init
+        initQuiz();
+        loadSavedTasks();
+
+        // Skriveoppgaver
+        function showTask(i) {
+            document.querySelectorAll('.writing-tab').forEach((t, idx) => {
+                t.classList.toggle('active', idx === i);
+            });
+            document.querySelectorAll('.writing-task').forEach((t, idx) => {
+                t.classList.toggle('active', idx === i);
+            });
+        }
+
+        function updateCount(i) {
+            const text = document.getElementById(`write${i}`).value.trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            document.getElementById(`count${i}`).textContent = `${words} ord`;
+        }
+
+        function saveTask(i) {
+            const text = document.getElementById(`write${i}`).value;
+            localStorage.setItem(`modul1_task${i}`, text);
+            const indicator = document.getElementById(`saved${i}`);
+            indicator.classList.add('show');
+            setTimeout(() => indicator.classList.remove('show'), 2000);
+        }
+
+        function loadSavedTasks() {
+            for (let i = 0; i < 4; i++) {
+                const saved = localStorage.getItem(`modul1_task${i}`);
+                if (saved) {
+                    document.getElementById(`write${i}`).value = saved;
+                    updateCount(i);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.7 Fett og olje er upolare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg: #0a0a0f; --card: #12121a; --accent: #10b981; --water: #3b82f6; --oil: #f59e0b; --text: #f0f0f0; --text-dim: #888; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(10,10,15,0.95); backdrop-filter: blur(10px); padding: 15px 25px; display: flex; justify-content: space-between; z-index: 1000; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-back { color: var(--text); text-decoration: none; }
+        .nav-title { font-family: 'Space Mono', monospace; font-size: 0.85rem; color: var(--accent); }
+        main { padding-top: 80px; max-width: 1000px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+        .header { text-align: center; padding: 40px 0; }
+        .header h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 10px; }
+        .header p { color: var(--text-dim); max-width: 600px; margin: 0 auto; }
+
+        .demo-box { background: var(--card); border-radius: 20px; padding: 30px; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.1); }
+        .demo-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; }
+        .demo-desc { color: var(--text-dim); margin-bottom: 25px; }
+
+        /* Oil and water animation */
+        .glass-container { width: 200px; height: 300px; background: linear-gradient(to bottom, transparent 0%, rgba(255,255,255,0.05) 100%); border: 3px solid rgba(255,255,255,0.2); border-radius: 10px 10px 20px 20px; margin: 0 auto; position: relative; overflow: hidden; }
+        .water-layer { position: absolute; bottom: 0; width: 100%; height: 60%; background: linear-gradient(to bottom, rgba(59,130,246,0.7), rgba(59,130,246,0.9)); transition: height 1s ease; }
+        .oil-layer { position: absolute; bottom: 60%; width: 100%; height: 35%; background: linear-gradient(to bottom, rgba(245,158,11,0.8), rgba(245,158,11,0.6)); transition: all 1s ease; }
+        .layer-label { position: absolute; right: -80px; font-size: 0.9rem; font-weight: 600; }
+        .layer-label.water { bottom: 25%; color: var(--water); }
+        .layer-label.oil { bottom: 70%; color: var(--oil); }
+
+        .shake-btn { display: block; margin: 20px auto; padding: 12px 30px; background: var(--accent); color: white; border: none; border-radius: 20px; font-family: inherit; font-weight: 600; cursor: pointer; }
+        .shake-btn:hover { transform: scale(1.05); }
+
+        .glass-container.shaking { animation: shake 0.5s ease; }
+        .glass-container.shaking .oil-layer { height: 95%; bottom: 0; opacity: 0.5; }
+        .glass-container.shaking .water-layer { opacity: 0.5; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+        /* Molecule comparison */
+        .molecule-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin: 30px 0; }
+        @media (max-width: 600px) { .molecule-compare { grid-template-columns: 1fr; } }
+        .molecule-card { background: rgba(255,255,255,0.03); border-radius: 15px; padding: 25px; text-align: center; }
+        .molecule-card h4 { margin-bottom: 15px; }
+        .molecule-visual { height: 120px; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; }
+        .water-mol { position: relative; }
+        .water-mol .o { width: 45px; height: 45px; background: var(--water); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .water-mol .h { width: 25px; height: 25px; background: #ef4444; border-radius: 50%; position: absolute; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .water-mol .h:first-of-type { top: 35px; left: -15px; }
+        .water-mol .h:last-of-type { top: 35px; right: -15px; }
+        .delta-label { font-size: 0.7rem; position: absolute; }
+        .delta-label.neg { top: -15px; color: var(--water); }
+        .delta-label.pos1 { bottom: -5px; left: -20px; color: #ef4444; }
+        .delta-label.pos2 { bottom: -5px; right: -20px; color: #ef4444; }
+
+        .oil-mol { display: flex; gap: 3px; }
+        .oil-mol span { width: 20px; height: 20px; background: #666; border-radius: 50%; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; }
+        .oil-mol span.c { background: #444; }
+        .oil-mol span.h { background: #888; font-size: 0.5rem; }
+
+        .polarity-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        .polarity-fill { height: 100%; border-radius: 5px; }
+        .polarity-fill.polar { background: var(--water); width: 90%; }
+        .polarity-fill.unpolar { background: var(--oil); width: 15%; }
+
+        /* Soap explanation */
+        .soap-demo { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+        .soap-molecule { display: flex; align-items: center; }
+        .soap-head { width: 30px; height: 30px; background: var(--water); border-radius: 50%; }
+        .soap-tail { width: 60px; height: 8px; background: var(--oil); border-radius: 0 5px 5px 0; }
+
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin: 25px 0; }
+        .info-card { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 18px; }
+        .info-card h4 { margin-bottom: 8px; font-size: 1rem; }
+        .info-card p { color: var(--text-dim); font-size: 0.9rem; line-height: 1.5; }
+
+        /* Flashcards & Quiz */
+        .fc-section { margin: 40px 0; }
+        .fc-box { max-width: 450px; margin: 0 auto; perspective: 1000px; }
+        .fc { height: 200px; position: relative; transform-style: preserve-3d; transition: transform 0.5s; cursor: pointer; }
+        .fc.flip { transform: rotateY(180deg); }
+        .fc-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+        .fc-front { background: linear-gradient(135deg, var(--card), rgba(16,185,129,0.1)); border: 2px solid var(--accent); }
+        .fc-back { background: linear-gradient(135deg, rgba(59,130,246,0.1), var(--card)); border: 2px solid var(--water); transform: rotateY(180deg); }
+        .fc-q { font-size: 1.1rem; font-weight: 600; }
+        .fc-a { font-size: 0.95rem; line-height: 1.5; }
+        .fc-nav { display: flex; justify-content: center; gap: 12px; margin-top: 15px; }
+        .fc-btn { padding: 8px 20px; background: rgba(255,255,255,0.1); border: none; border-radius: 12px; color: var(--text); cursor: pointer; font-family: inherit; }
+        .fc-cnt { text-align: center; color: var(--text-dim); margin-top: 10px; font-size: 0.85rem; }
+
+        .quiz-box { background: var(--card); border-radius: 18px; padding: 25px; margin: 30px 0; max-width: 600px; margin-left: auto; margin-right: auto; }
+        .quiz-q { font-size: 1.1rem; font-weight: 600; margin-bottom: 18px; }
+        .quiz-opts { display: grid; gap: 10px; }
+        .quiz-opt { padding: 12px 16px; background: rgba(255,255,255,0.05); border: 2px solid transparent; border-radius: 10px; cursor: pointer; font-family: inherit; color: var(--text); text-align: left; transition: all 0.3s; }
+        .quiz-opt:hover:not(.disabled) { border-color: var(--accent); }
+        .quiz-opt.correct { background: rgba(16,185,129,0.2); border-color: var(--accent); }
+        .quiz-opt.wrong { background: rgba(239,68,68,0.2); border-color: #ef4444; }
+        .quiz-fb { margin-top: 12px; padding: 10px; border-radius: 8px; display: none; font-size: 0.9rem; }
+        .quiz-fb.show { display: block; }
+        .quiz-next { margin-top: 12px; padding: 10px 22px; background: var(--accent); color: white; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; display: none; }
+        .quiz-next.show { display: inline-block; }
+
+        .complete { text-align: center; padding: 40px 0; }
+        .complete-btn { background: var(--accent); color: white; border: none; padding: 15px 40px; font-size: 1rem; font-weight: 600; border-radius: 25px; cursor: pointer; font-family: inherit; }
+    
+        /* Skriveoppgaver */
+        .writing-section { background: var(--card); border-radius: 20px; padding: 30px; margin: 30px 0; }
+        .writing-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; justify-content: center; }
+        .writing-tab { padding: 10px 18px; background: rgba(255,255,255,0.05); border: 2px solid transparent; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 0.9rem; color: var(--text); }
+        .writing-tab:hover { border-color: var(--accent); }
+        .writing-tab.active { background: rgba(0,212,170,0.15); border-color: var(--accent); color: var(--accent); }
+        .writing-task { display: none; max-width: 750px; margin: 0 auto; }
+        .writing-task.active { display: block; }
+        .task-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--accent); }
+        .task-desc { color: var(--text-dim); margin-bottom: 15px; line-height: 1.6; }
+        .task-hints { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 12px; margin-bottom: 15px; }
+        .task-hints summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+        .task-hints ul { margin-top: 8px; padding-left: 18px; color: var(--text-dim); font-size: 0.9rem; }
+        .writing-area { width: 100%; min-height: 180px; background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; font-family: inherit; font-size: 1rem; color: var(--text); resize: vertical; }
+        .writing-area:focus { outline: none; border-color: var(--accent); }
+        .writing-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 8px; }
+        .word-count { color: var(--text-dim); font-size: 0.85rem; }
+        .save-btn { padding: 10px 20px; background: linear-gradient(135deg, var(--accent), #10b981); border: none; border-radius: 8px; color: #000; font-weight: 600; cursor: pointer; }
+        .saved-ind { color: #10b981; font-size: 0.85rem; opacity: 0; transition: opacity 0.3s; }
+        .saved-ind.show { opacity: 1; }
+
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-back">← Tilbake</a>
+        <span class="nav-title">MODUL 3.7 • FETT OG OLJE</span>
+    </nav>
+
+    <main>
+        <div class="header">
+            <h1>Fett og olje er upolare</h1>
+            <p>Hvorfor blandes ikke olje og vann? Lær om polare og upolare molekyler!</p>
+        </div>
+
+        <!-- Oil and water demo -->
+        <div class="demo-box">
+            <h3 class="demo-title">🫧 Olje og vann</h3>
+            <p class="demo-desc">Se hva som skjer når du rister et glass med olje og vann</p>
+            
+            <div style="display: flex; align-items: center; justify-content: center;">
+                <div class="glass-container" id="glass">
+                    <div class="oil-layer"></div>
+                    <div class="water-layer"></div>
+                    <span class="layer-label oil">Olje</span>
+                    <span class="layer-label water">Vann</span>
+                </div>
+            </div>
+            
+            <button class="shake-btn" onclick="shakeGlass()">🔄 Rist glasset</button>
+            <p style="text-align: center; color: var(--text-dim); margin-top: 15px;">Oljen legger seg alltid oppå vannet!</p>
+        </div>
+
+        <!-- Molecule comparison -->
+        <div class="demo-box">
+            <h3 class="demo-title">⚛️ Polare vs upolare molekyler</h3>
+            
+            <div class="molecule-compare">
+                <div class="molecule-card">
+                    <h4 style="color: var(--water);">💧 Vann (H₂O) - POLAR</h4>
+                    <div class="molecule-visual">
+                        <div class="water-mol">
+                            <div class="delta-label neg">δ−</div>
+                            <div class="o">O</div>
+                            <div class="h">H</div>
+                            <div class="h">H</div>
+                            <div class="delta-label pos1">δ+</div>
+                            <div class="delta-label pos2">δ+</div>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">Ujevn elektronfordeling gir + og − sider</p>
+                    <div class="polarity-bar"><div class="polarity-fill polar"></div></div>
+                    <p style="font-size: 0.8rem; margin-top: 5px;">Høy polaritet</p>
+                </div>
+                
+                <div class="molecule-card">
+                    <h4 style="color: var(--oil);">🛢️ Fett/olje - UPOLAR</h4>
+                    <div class="molecule-visual">
+                        <div class="oil-mol">
+                            <span class="c">C</span><span class="h">H</span><span class="h">H</span>
+                            <span class="c">C</span><span class="h">H</span><span class="h">H</span>
+                            <span class="c">C</span><span class="h">H</span><span class="h">H</span>
+                            <span class="c">C</span><span class="h">H</span><span class="h">H</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">Jevn elektronfordeling, ingen poler</p>
+                    <div class="polarity-bar"><div class="polarity-fill unpolar"></div></div>
+                    <p style="font-size: 0.8rem; margin-top: 5px;">Lav polaritet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Like dissolves like -->
+        <div class="demo-box">
+            <h3 class="demo-title">🧪 "Likt løser likt"</h3>
+            <p class="demo-desc">Den viktigste regelen for å forstå løselighet!</p>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>💧 Polare løsemidler</h4>
+                    <p>Vann løser polare og ioniske stoffer: salt, sukker, alkohol</p>
+                </div>
+                <div class="info-card">
+                    <h4>🛢️ Upolare løsemidler</h4>
+                    <p>Olje løser upolare stoffer: fett, voks, bensin</p>
+                </div>
+                <div class="info-card">
+                    <h4>❌ Blandes ikke</h4>
+                    <p>Polare og upolare stoffer frastøter hverandre</p>
+                </div>
+                <div class="info-card">
+                    <h4>🧴 Såpe er spesiell!</h4>
+                    <p>Har både polar (vannelskende) og upolar (fett-elskende) del</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Soap -->
+        <div class="demo-box">
+            <h3 class="demo-title">🧼 Hvordan virker såpe?</h3>
+            <p class="demo-desc">Såpemolekyler har en hydrofil (vannelskende) hode og en hydrofob (vannskyende) hale</p>
+            
+            <div class="soap-demo">
+                <div class="soap-molecule">
+                    <div class="soap-head" title="Hydrofil - liker vann"></div>
+                    <div class="soap-tail" title="Hydrofob - liker fett"></div>
+                </div>
+                <span style="color: var(--text-dim);">×</span>
+                <div class="soap-molecule">
+                    <div class="soap-head"></div>
+                    <div class="soap-tail"></div>
+                </div>
+                <span style="color: var(--text-dim);">×</span>
+                <div class="soap-molecule">
+                    <div class="soap-head"></div>
+                    <div class="soap-tail"></div>
+                </div>
+            </div>
+            
+            <p style="text-align: center; margin-top: 15px;">
+                <span style="color: var(--water);">● Hydrofil hode</span> &nbsp;&nbsp;
+                <span style="color: var(--oil);">● Hydrofob hale</span>
+            </p>
+            <p style="text-align: center; color: var(--text-dim); margin-top: 10px; font-size: 0.9rem;">
+                Halen fester seg til fett, hodet drar det med i vannet!
+            </p>
+        </div>
+
+        <!-- Flashcards -->
+        <div class="fc-section">
+            <h3 style="text-align: center; margin-bottom: 20px;">📝 Flashcards</h3>
+            <div class="fc-box">
+                <div class="fc" onclick="flipFC()">
+                    <div class="fc-face fc-front">
+                        <div class="fc-q" id="fcQ">Hva betyr "polart molekyl"?</div>
+                        <div style="color: var(--text-dim); font-size: 0.8rem; margin-top: 10px;">Klikk for svar</div>
+                    </div>
+                    <div class="fc-face fc-back">
+                        <div class="fc-a" id="fcA">Et molekyl med ujevn elektronfordeling som gir en positiv og en negativ side (som en magnet).</div>
+                    </div>
+                </div>
+                <div class="fc-nav">
+                    <button class="fc-btn" onclick="event.stopPropagation(); prevFC()">←</button>
+                    <button class="fc-btn" onclick="event.stopPropagation(); nextFC()">→</button>
+                </div>
+                <div class="fc-cnt" id="fcCnt">1 / 6</div>
+            </div>
+        </div>
+
+        
+        <div class="writing-section">
+            <h3 style="text-align: center; margin-bottom: 20px;">✍️ Skriveoppgaver</h3>
+            <div class="writing-tabs">
+                <button class="writing-tab active" onclick="showTask(0)">Fettsyrer</button>
+                <button class="writing-tab" onclick="showTask(1)">Sunt fett</button>
+                <button class="writing-tab" onclick="showTask(2)">Oljer i hverdagen</button>
+                <button class="writing-tab" onclick="showTask(3)">Emulgering</button>
+            </div>
+
+            <div class="writing-task active" id="task0">
+                <div class="task-title">✍️ Fettsyrer</div>
+                <div class="task-desc">Sammenlign mettede og umettede fettsyrer. Hvordan påvirker strukturen egenskapene (smeltepunkt, konsistens)?</div>
+                <details class="task-hints">
+                    <summary>💡 Tips</summary>
+                    <ul>
+                        <li>Mettede: ingen dobbeltbindinger</li>
+                        <li>Umettede: dobbeltbindinger</li>
+                        <li>Knekk i kjeden</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write0" placeholder="Skriv her..." oninput="updateCount(0)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count0">0 ord</span>
+                    <span class="saved-ind" id="saved0">✅ Lagret</span>
+                    <button class="save-btn" onclick="saveTask(0)">💾 Lagre</button>
+                </div>
+            </div>
+            <div class="writing-task" id="task1">
+                <div class="task-title">✍️ Sunt fett</div>
+                <div class="task-desc">Diskuter forskjellen mellom "sunt" og "usunt" fett. Hvilke fettyper bør vi spise mer av og mindre av?</div>
+                <details class="task-hints">
+                    <summary>💡 Tips</summary>
+                    <ul>
+                        <li>Transfett: unngå</li>
+                        <li>Omega-3: bra</li>
+                        <li>Mettet: moderat</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write1" placeholder="Skriv her..." oninput="updateCount(1)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count1">0 ord</span>
+                    <span class="saved-ind" id="saved1">✅ Lagret</span>
+                    <button class="save-btn" onclick="saveTask(1)">💾 Lagre</button>
+                </div>
+            </div>
+            <div class="writing-task" id="task2">
+                <div class="task-title">✍️ Oljer i hverdagen</div>
+                <div class="task-desc">Velg tre oljer fra hverdagen (matlaging, kosmetikk, industri) og beskriv deres egenskaper og bruksområder.</div>
+                <details class="task-hints">
+                    <summary>💡 Tips</summary>
+                    <ul>
+                        <li>Olivenolje, kokosolje</li>
+                        <li>Motorolje</li>
+                        <li>Hudpleie</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write2" placeholder="Skriv her..." oninput="updateCount(2)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count2">0 ord</span>
+                    <span class="saved-ind" id="saved2">✅ Lagret</span>
+                    <button class="save-btn" onclick="saveTask(2)">💾 Lagre</button>
+                </div>
+            </div>
+            <div class="writing-task" id="task3">
+                <div class="task-title">✍️ Emulgering</div>
+                <div class="task-desc">Forklar hvorfor olje og vann ikke blandes og hvordan såpe/emulgatorer løser dette problemet.</div>
+                <details class="task-hints">
+                    <summary>💡 Tips</summary>
+                    <ul>
+                        <li>Hydrofil og hydrofob</li>
+                        <li>Emulgator = bro</li>
+                        <li>Mayonnaise som eksempel</li>
+                    </ul>
+                </details>
+                <textarea class="writing-area" id="write3" placeholder="Skriv her..." oninput="updateCount(3)"></textarea>
+                <div class="writing-footer">
+                    <span class="word-count" id="count3">0 ord</span>
+                    <span class="saved-ind" id="saved3">✅ Lagret</span>
+                    <button class="save-btn" onclick="saveTask(3)">💾 Lagre</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-box">
+            <h3 style="text-align: center; margin-bottom: 20px;">🎯 Quiz</h3>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--text-dim); font-size: 0.9rem;">
+                <span id="qN">1/5</span>
+                <span id="qS" style="color: var(--accent);">0p</span>
+            </div>
+            <div class="quiz-q" id="qQ"></div>
+            <div class="quiz-opts" id="qO"></div>
+            <div class="quiz-fb" id="qF"></div>
+            <button class="quiz-next" id="qNxt" onclick="nextQ()">→</button>
+        </div>
+
+        <div class="complete">
+            <button class="complete-btn" onclick="complete()">✅ Fullfør modul</button>
+        </div>
+    </main>
+
+    <script>
+        // Oil/water shake
+        function shakeGlass() {
+            const g = document.getElementById('glass');
+            g.classList.add('shaking');
+            setTimeout(() => g.classList.remove('shaking'), 2000);
+        }
+
+        // Flashcards
+        const fcs = [
+            { q: 'Hva betyr "polart molekyl"?', a: 'Et molekyl med ujevn elektronfordeling som gir en positiv og en negativ side.' },
+            { q: 'Hvorfor blandes ikke olje og vann?', a: 'Vann er polart, olje er upolart. "Likt løser likt" - de tiltrekker ikke hverandre.' },
+            { q: 'Hva er hydrofob?', a: 'Vannskyende - en egenskap hos upolare stoffer som frastøter vann.' },
+            { q: 'Hva er hydrofil?', a: 'Vannelskende - en egenskap hos polare stoffer som tiltrekker vann.' },
+            { q: 'Hvorfor flyter olje på vann?', a: 'Olje har lavere tetthet enn vann (og de blandes ikke).' },
+            { q: 'Hvordan virker såpe?', a: 'Såpe har hydrofil hode og hydrofob hale. Halen fester seg til fett, hodet drar det med i vannet.' }
+        ];
+        let fcI = 0, fcFlip = false;
+        function flipFC() { fcFlip = !fcFlip; document.querySelector('.fc').classList.toggle('flip', fcFlip); }
+        function nextFC() { fcI = (fcI + 1) % fcs.length; updFC(); }
+        function prevFC() { fcI = (fcI - 1 + fcs.length) % fcs.length; updFC(); }
+        function updFC() {
+            document.getElementById('fcQ').textContent = fcs[fcI].q;
+            document.getElementById('fcA').textContent = fcs[fcI].a;
+            document.getElementById('fcCnt').textContent = `${fcI + 1} / ${fcs.length}`;
+            fcFlip = false; document.querySelector('.fc').classList.remove('flip');
+        }
+
+        // Quiz
+        const qs = [
+            { q: 'Hvilket stoff er upolart?', o: ['Vann', 'Salt', 'Matolje', 'Sukker'], c: 2, e: 'Matolje er upolart - det er derfor den ikke løses i vann.' },
+            { q: 'Hva menes med "likt løser likt"?', o: ['Alt løser alt', 'Polare stoffer løser polare', 'Kun vann løser ting', 'Ingenting løses'], c: 1, e: 'Polare løser polare, upolare løser upolare.' },
+            { q: 'Hvorfor er vannmolekylet polart?', o: ['Det er lett', 'Oksygen trekker elektronene mot seg', 'Det har mange atomer', 'Det er flytende'], c: 1, e: 'Oksygen er mer elektronegativt og trekker elektronene, noe som gir ujevn fordeling.' },
+            { q: 'Hva er hydrofobi?', o: ['Frykt for hydrogen', 'Å tiltrekke vann', 'Å frastøte vann', 'Å løses i olje'], c: 2, e: 'Hydrofob betyr vannskyende - upolare stoffer frastøter vann.' },
+            { q: 'Hvilken del av såpe fester seg til fett?', o: ['Den hydrofile', 'Den hydrofobe', 'Hele molekylet', 'Ingen'], c: 1, e: 'Den hydrofobe (upolare) halen fester seg til fettet.' }
+        ];
+        let qI = 0, qSc = 0, qAns = false;
+        function initQ() { qI = 0; qSc = 0; showQ(); }
+        function showQ() {
+            const q = qs[qI];
+            document.getElementById('qQ').textContent = q.q;
+            document.getElementById('qN').textContent = `${qI + 1}/${qs.length}`;
+            document.getElementById('qS').textContent = `${qSc}p`;
+            const o = document.getElementById('qO'); o.innerHTML = '';
+            q.o.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = 'quiz-opt'; b.textContent = opt;
+                b.onclick = () => selQ(i); o.appendChild(b);
+            });
+            document.getElementById('qF').classList.remove('show');
+            document.getElementById('qNxt').classList.remove('show');
+            qAns = false;
+        }
+        function selQ(i) {
+            if (qAns) return; qAns = true;
+            const q = qs[qI], opts = document.querySelectorAll('.quiz-opt');
+            opts.forEach((o, idx) => { o.classList.add('disabled'); if (idx === q.c) o.classList.add('correct'); if (idx === i && i !== q.c) o.classList.add('wrong'); });
+            const fb = document.getElementById('qF');
+            if (i === q.c) { qSc++; document.getElementById('qS').textContent = `${qSc}p`; fb.innerHTML = `✅ ${q.e}`; fb.style.background = 'rgba(16,185,129,0.1)'; }
+            else { fb.innerHTML = `❌ ${q.e}`; fb.style.background = 'rgba(239,68,68,0.1)'; }
+            fb.classList.add('show');
+            document.getElementById('qNxt').classList.add('show');
+        }
+        function nextQ() { qI++; if (qI >= qs.length) { alert(`Ferdig! ${qSc}/${qs.length}`); initQ(); } else showQ(); }
+
+        function complete() {
+            const c = JSON.parse(localStorage.getItem('completedModules') || '[]');
+            if (!c.includes(7)) { c.push(7); localStorage.setItem('completedModules', JSON.stringify(c)); }
+            window.location.href = 'index.html';
+        }
+
+        initQ();
+            const MODUL_KEY = 'modul7';
+
+        // Skriveoppgaver
+        function showTask(i) {
+            document.querySelectorAll('.writing-tab').forEach((t,idx) => t.classList.toggle('active', idx===i));
+            document.querySelectorAll('.writing-task').forEach((t,idx) => t.classList.toggle('active', idx===i));
+        }
+        function updateCount(i) {
+            const t = document.getElementById('write'+i).value.trim();
+            document.getElementById('count'+i).textContent = (t ? t.split(/\s+/).length : 0) + ' ord';
+        }
+        function saveTask(i) {
+            localStorage.setItem(MODUL_KEY+'_task'+i, document.getElementById('write'+i).value);
+            const ind = document.getElementById('saved'+i);
+            ind.classList.add('show');
+            setTimeout(() => ind.classList.remove('show'), 2000);
+        }
+        function loadTasks() {
+            for (let i=0; i<4; i++) {
+                const s = localStorage.getItem(MODUL_KEY+'_task'+i);
+                if (s) { document.getElementById('write'+i).value = s; updateCount(i); }
+            }
+        }
+        loadTasks();
+
+    </script>
+</body>
+</html>
